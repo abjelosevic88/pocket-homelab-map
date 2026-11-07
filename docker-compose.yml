@@ -1,0 +1,22 @@
+# Pocket Map (Go + SQLite) — everything with a place from your Pocket apps on one map, plus your own spots and lines. One container, one volume.
+services:
+  pocket-map:
+    image: ghcr.io/abjelosevic88/pocket-homelab-map:latest
+    container_name: pocket-map
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      BASE_URL: ${BASE_URL:-http://localhost:8080}
+      # SECURE_COOKIES: "true"          # behind HTTPS
+      # First admin (only used while the database has no users):
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Pocket Core: one sign-in, Pocket AI, and the layers from Movement, Places, Trails, Travel, Money, Garage, League, Weather and Immich.
+      # CORE_URL: http://pocket-core:8080
+      # CORE_REGISTRATION_KEY: ${CORE_REGISTRATION_KEY}
+    volumes:
+      - ./data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

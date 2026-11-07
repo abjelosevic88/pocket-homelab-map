@@ -1,0 +1,4 @@
+# Pocket Map behind Caddy.
+map.example.com {
+	reverse_proxy pocket-map:8080
+}

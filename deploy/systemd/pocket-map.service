@@ -1,0 +1,23 @@
+[Unit]
+Description=Pocket Map — everything with a place on one map
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pocket-map
+Group=pocket-map
+ExecStart=/usr/local/bin/pocket-map
+Environment=DATA_DIR=/var/lib/pocket-map
+Environment=PORT=8080
+Environment=BASE_URL=https://map.example.com
+Environment=SECURE_COOKIES=true
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pocket-map
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
