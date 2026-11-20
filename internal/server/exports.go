@@ -176,5 +176,6 @@ func (s *Server) importPocket(ctx context.Context, uid int64, doc exportDoc) (ma
 		names[strings.ToLower(v.Name)] = true
 		added["views"]++
 	}
-	return map[string]any{"added": added, "same": same}, nil
+	// the counts at the top level too: what Pocket Move shows
+	return map[string]any{"added": added, "same": same, "spots": added["spots"], "lines": added["lines"], "views": added["views"], "skipped": same}, nil
 }

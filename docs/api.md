@@ -35,3 +35,5 @@ Layers: `spots`, `lines` (yours); `movement.tracks`, `movement.visits` (Pocket M
 
 ## Other Pocket apps (Pocket Core links)
 Another app acting for you with a `pcx_` token reaches only: `map:read` — `GET summary, search, spots, spots/{id}, lines, lines/{id}, lists, views, layers, layers/{key}, features, day/{date}, export.gpx, export.geojson`; `map:write` — `POST spots, lines`, `PUT/DELETE spots/{id}, lines/{id}` (only what that app added). Events: `map.spot_added`, `map.line_added`.
+
+Pocket Move (`move:export`, `move:import`, described at `GET /pocket/portable`) can copy your spots, lines and views out (`export.json`, `export.gpx`, `export.geojson`, `export.csv`) and bring them in (`POST /import` with your own export, `POST /import/file` with GPX, KML, TCX or GeoJSON — Google Maps saved places keep their names). Imports only add; the same file twice adds nothing.

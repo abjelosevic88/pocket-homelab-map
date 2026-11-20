@@ -21,6 +21,25 @@ var linkOffers = []core.Offer{
 	{Scope: "map:write", Name: "Put spots and lines on your map", Description: "Add a spot or a line to your map (\"pin this café\", a route you recorded). It may change or remove only the spots and lines it added itself."},
 }
 
+// portable is what Pocket Move may copy out and bring in for a person
+// (docs/move.md in pocket-homelab-core); Register adds move:export/import.
+// What the other apps show on the map is theirs and moves with them.
+var portable = &core.Portable{
+	Exports: []core.PortableExport{
+		{Path: "/api/v1/export.json", File: "map.json", Kind: core.KindPocket, Title: "Your own spots, lines and saved views"},
+		{Path: "/api/v1/export.gpx", File: "map.gpx", Kind: core.KindGPX, Title: "Your spots as waypoints and your lines as tracks, for any GPS app"},
+		{Path: "/api/v1/export.geojson", File: "map.geojson", Kind: core.KindPlaces, Title: "Your spots and lines as GeoJSON, for any map"},
+		{Path: "/api/v1/export.csv", File: "map-spots.csv", Kind: core.KindCSV, Title: "Your spots as a table"},
+	},
+	Imports: []core.PortableImport{
+		{Path: "/api/v1/import", Kind: core.KindPocket, Form: "file", Title: "Adds the spots, lines and views from another box; what came in before is left alone"},
+		{Path: "/api/v1/import/file", Kind: core.KindGPX, Form: "file", Title: "Adds the tracks and waypoints of a GPX file as lines and spots, in a list named after the file; the same file twice adds nothing"},
+		{Path: "/api/v1/import/file", Kind: core.KindPlaces, Form: "file", Title: "Adds the points and lines of a GeoJSON file (Google Maps saved places too) as spots and lines; the same file twice adds nothing"},
+		{Path: "/api/v1/import/file", Kind: "kml", Form: "file", Title: "Adds the placemarks and paths of a KML file (Google My Maps, Google Earth)"},
+		{Path: "/api/v1/import/file", Kind: "tcx", Form: "file", Title: "Adds the track of a TCX file (Garmin and other sport watches) as a line"},
+	},
+}
+
 type linkRoute struct {
 	methods string
 	path    *regexp.Regexp
@@ -41,6 +60,9 @@ var errLinkScope = errors.New("outside the link's scope")
 
 // linkAllows reports whether a link token with these scopes may make this request.
 func linkAllows(scopes []string, r *http.Request) bool {
+	if portable.LinkAllows(scopes, r) {
+		return true
+	}
 	for _, lr := range linkRoutes {
 		if !strings.Contains(" "+lr.methods+" ", " "+r.Method+" ") || !lr.path.MatchString(r.URL.Path) {
 			continue

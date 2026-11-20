@@ -492,8 +492,7 @@ func parseGeoJSON(b []byte) ([]Parsed, []ParsedWpt, error) {
 		if f.Geometry == nil {
 			continue
 		}
-		name, _ := f.Properties["name"].(string)
-		desc, _ := f.Properties["description"].(string)
+		name, desc := featureText(f.Properties)
 		var lines [][]store.Pt
 		var points []store.Pt
 		collect(*f.Geometry, &lines, &points)
@@ -509,6 +508,32 @@ func parseGeoJSON(b []byte) ([]Parsed, []ParsedWpt, error) {
 		}
 	}
 	return out, wpts, nil
+}
+
+// featureText is a feature's name and description: "name"/"description",
+// else Google Maps saved places ("location": {"name", "address"}, older
+// takeouts "Title" and "Location": {"Business Name", "Address"}).
+func featureText(props map[string]any) (string, string) {
+	str := func(m map[string]any, keys ...string) string {
+		for _, k := range keys {
+			if v, _ := m[k].(string); strings.TrimSpace(v) != "" {
+				return strings.TrimSpace(v)
+			}
+		}
+		return ""
+	}
+	name, desc := str(props, "name", "Name", "title", "Title"), str(props, "description", "desc")
+	for _, k := range []string{"location", "Location"} {
+		if loc, ok := props[k].(map[string]any); ok {
+			if name == "" {
+				name = str(loc, "name", "Business Name")
+			}
+			if desc == "" {
+				desc = str(loc, "address", "Address")
+			}
+		}
+	}
+	return name, desc
 }
 
 func collect(g gjGeom, lines *[][]store.Pt, points *[]store.Pt) {
