@@ -34,6 +34,14 @@ Layers: `spots`, `lines` (yours); `movement.tracks`, `movement.visits` (Pocket M
 | `GET /summary` | `{spots, lines, lists, views}` |
 
 ## Other Pocket apps (Pocket Core links)
-Another app acting for you with a `pcx_` token reaches only: `map:read` — `GET summary, search, spots, spots/{id}, lines, lines/{id}, lists, views, layers, layers/{key}, features, day/{date}, export.gpx, export.geojson`; `map:write` — `POST spots, lines`, `PUT/DELETE spots/{id}, lines/{id}` (only what that app added). Events: `map.spot_added`, `map.line_added`.
+Another app acting for you with a `pcx_` token reaches only: `map:read` — `GET summary, search, spots, spots/{id}, lines, lines/{id}, lists, views, layers, layers/{key}, features, day/{date}, export.gpx, export.geojson`; `map:write` — `POST spots, lines`, `PUT/DELETE spots/{id}, lines/{id}` (only what that app added). Events: `map.spot_added`, `map.line_added`. The `pocket:search` scope reaches its one route below.
 
 Pocket Move (`move:export`, `move:import`, described at `GET /pocket/portable`) can copy your spots, lines and views out (`export.json`, `export.gpx`, `export.geojson`, `export.csv`) and bring them in (`POST /import` with your own export, `POST /import/file` with GPX, KML, TCX or GeoJSON — Google Maps saved places keep their names). Imports only add; the same file twice adds nothing.
+
+## Pocket Search
+
+Map answers one of the routes every Pocket app can offer (`docs/capabilities.md` in Pocket Core), so Pocket Search finds it on its own (also `!map`, `!spot`). Its link scope opens that one route and nothing else; a signed-in person or a personal token can call it too. It only reads your own spots, lines and saved views: what the other apps show on the map is found in those apps, and no point or line is sent. There is no `/pocket/day` (the day's places belong to Pocket Movement, Places and Trails), no `/pocket/widget` and no `/pocket/capture` (a spot needs a point on the map).
+
+| Route | Scope | What |
+|---|---|---|
+| `GET /pocket/search?q&limit` | `pocket:search` | `{items}`: your spots and lines whose name, notes or list (a spot's address too) have the words, and your saved views by name; what has the words in its name first, and a spot, a line and a view in turn. Each has `id` (`spot:4`, `line:9`, `view:2`), `title`, `kind` (spot, line, view), `snippet` (a spot: "Coffee spot · Best flat white in town"; a line: "Line · 5.4 km · along the river", in your units; a view: "Saved view · Last 30 days"; "List: …" or "Address: …" when that is where the words were), `date` (the spot's or line's day, else when it was last changed) and `url` (`/?period=all&f=spots:4`, `/?period=all&f=lines:9`, `/?view=2`). Words without a letter or a digit find nothing |

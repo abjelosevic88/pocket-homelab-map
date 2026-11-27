@@ -81,6 +81,8 @@ Set `CORE_URL` and `CORE_REGISTRATION_KEY` and Map joins the box: people sign in
 
 Other apps use your map through `map:read` and `map:write`: Pocket Day can show “this day on the map” (`GET /day/{date}`), Pocket Search finds your spots, Pocket AI answers “where was I in May?”, any app can pin a spot for you. Events `map.spot_added` and `map.line_added` start flows in Pocket Flows.
 
+**Pocket Search** (v0.3.0, Pocket Core 0.49+): Map tells Core it can be searched and answers on one route in the shape every Pocket app uses (`GET /api/v1/pocket/search?q=&limit=`, also `!map` and `!spot`). Its own link (`pocket:search`) opens that one route and nothing else, always as the person asking. It finds only your own spots, lines and saved views, by name and notes; what the other apps put on the map is found in those apps, and no point or line leaves Map.
+
 Map tiles come from OpenStreetMap, OpenTopoMap and Esri; place search from Nominatim — no accounts, and online search can be switched off per person.
 
 ## Develop

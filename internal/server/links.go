@@ -14,7 +14,7 @@ import (
 // Pocket Core app links (docs/links.md in pocket-homelab-core), Map as
 // the target: another Pocket app the person allowed in Core may act here for
 // them with a pcx_ token, only within these scopes. Every route not listed
-// in linkRoutes stays closed to it (403).
+// in linkRoutes, portable or capabilities stays closed to it (403).
 
 var linkOffers = []core.Offer{
 	{Scope: "map:read", Name: "See your map", Description: "Read your own spots, lines, lists and saved views, and what your map shows for a day or a period from the layers you switched on — for your journal (\"this day on the map\"), search and Pocket AI."},
@@ -40,6 +40,18 @@ var portable = &core.Portable{
 	},
 }
 
+// capabilities are what Pocket Search may ask Map (docs/capabilities.md in
+// pocket-homelab-core); Register adds the pocket:* offer. The route is in
+// capabilities.go. Only Map's own spots, lines and saved views: what the
+// other apps show on the map is found in those apps. There is no day (the
+// day's places are Pocket Movement's, Places' and Trails'), no widget (what
+// is worth a glance on a map comes from the other apps' layers, not from the
+// spots kept here) and no quick capture (a spot needs a point on the map).
+var capabilities = core.Capabilities{
+	Search: &core.Searchable{What: "Your own spots, lines and saved views, by name and notes",
+		Kinds: []string{"spot", "line", "view"}, Bangs: []string{"map", "spot"}},
+}
+
 type linkRoute struct {
 	methods string
 	path    *regexp.Regexp
@@ -60,7 +72,7 @@ var errLinkScope = errors.New("outside the link's scope")
 
 // linkAllows reports whether a link token with these scopes may make this request.
 func linkAllows(scopes []string, r *http.Request) bool {
-	if portable.LinkAllows(scopes, r) {
+	if portable.LinkAllows(scopes, r) || capabilities.LinkAllows(scopes, r) {
 		return true
 	}
 	for _, lr := range linkRoutes {

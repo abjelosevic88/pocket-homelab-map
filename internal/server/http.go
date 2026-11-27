@@ -112,6 +112,9 @@ func (s *Server) Router() http.Handler {
 				r.Get("/export.json", s.handleExportJSON)
 				r.Get("/export.csv", s.handleExportCSV)
 				r.Get(strings.TrimPrefix(core.PortablePath, "/api/v1"), portable.Handler())
+
+				// what Pocket Search asks (capabilities.go)
+				r.Get("/pocket/search", core.SearchHandler(s.pocketSearch))
 			})
 		})
 	})

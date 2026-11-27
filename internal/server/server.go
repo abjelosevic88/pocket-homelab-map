@@ -203,13 +203,15 @@ func (s *Server) registerWithCore(ctx context.Context) error {
 	m := core.Manifest{
 		Slug: "map", Name: "Pocket Map",
 		Description: "Everything with a place on one map: where you went and stopped (Pocket Movement), your places (Pocket Places), hiking and cycling routes and outings (Pocket Trails), trips (Pocket Travel), photos (Immich), payments (Pocket Money), fuel stops (Pocket Garage), games (Pocket League) and weather places (Pocket Weather) — each a layer you switch on, for today, a week, a month, a year or any days. Add your own spots and lines, bring GPX, KML and GeoJSON files, save views, and send a spot to Pocket Places. Works on its own too; Pocket AI writes a recap of a period.",
-		Icon:        "/favicon.svg", Version: Version,
+		Icon:        "/favicon.svg", Category: "Places", Version: Version,
 		URL: s.cfg.CoreAppURL, PublicURL: s.cfg.BaseURL, HealthPath: "/healthz", EnvPrefix: "MAP",
 		Publishes: eventTopics,
 		Offers:    linkOffers,
 		Portable:  portable,
 		Uses:      append(linkUses(), core.InferenceUse()),
 		Services:  serviceUses,
+
+		Capabilities: capabilities,
 	}
 	if s.cfg.BaseURL != "" {
 		m.OIDC = &core.OIDCRequest{RedirectURIs: []string{s.oidcCallbackURL()}}
